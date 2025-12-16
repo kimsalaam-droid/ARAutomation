@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Reflection: Mastering AR Automation</title>
+<style>
+  :root { --green:#00a02b; --green-dark:#008a25; --teal:#09555c; --text:#333; --border:#ccc; }
+  html, body { margin:0; padding:0; font-family:Arial, sans-serif; color:var(--text); background:#fff; }
+  .container { max-width:700px; margin:20px auto; padding:0 20px; }
+  h2 { font-size:22px; font-weight:700; margin:0 0 10px; }
+  p.leadin { font-size:16px; margin:0 0 20px; }
+  .card { border:1px solid var(--border); border-radius:8px; padding:15px; margin-bottom:15px; }
+  .card h3 { font-size:18px; font-weight:700; margin:0 0 8px; }
+  .card p { font-size:15px; margin:0 0 10px; }
+  textarea { width:100%; min-height:100px; padding:10px; font-size:14px; border-radius:6px; border:1px solid #aaa; resize:vertical; box-sizing:border-box; }
+  .btn-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .btn { background:#00a02b; color:#fff; font-size:14px; font-weight:700; text-transform:uppercase; border:none; border-radius:20px; padding:12px 18px; cursor:pointer; flex:1; transition:background .2s ease, transform .2s ease, box-shadow .2s ease; }
+  .btn:hover { background:#008a25; transform:translateY(-2px); box-shadow:0 4px 10px rgba(0,0,0,0.15); }
+  .btn.neutral { background:#555; } .btn.secondary { background:#09555c; }
+  .toast { position:fixed; bottom:-100px; right:20px; background:#09555c; color:#fff; padding:10px 14px; border-radius:8px; font-size:13px; font-weight:700; box-shadow:0 4px 12px rgba(0,0,0,0.15); opacity:0; transition:bottom .5s, opacity .5s; z-index:9999; }
+  .toast.show { bottom:20px; opacity:1; }
+  .sr-only { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+</style>
+</head>
+<body>
+<div id="ar-reflections" class="container" aria-labelledby="title">
+  <h2 id="title">Reflection: Applying AR Automation Concepts</h2>
+  <p class="leadin">Type your responses below, then use <strong>Save My Responses</strong> to store them, or <strong>Copy to Clipboard</strong> to share/submit.</p>
+
+  <!-- Question 1 -->
+  <div class="card">
+    <h3>1. Impact on Business Efficiency</h3>
+    <p>How do you think automating accounts receivable tasks (such as invoice presentment and payment reminders) will change your daily workflow and overall business efficiency?<br><em>(Consider pain points like manual collections, irregular cash flow, and customer experience.)</em></p>
+    <label for="arq1" class="sr-only">Reflection response for question 1</label>
+    <textarea id="arq1" placeholder="Type your reflection here..."></textarea>
+  </div>
+
+  <!-- Question 2 -->
+  <div class="card">
+    <h3>2. Customer Experience and Self-Service</h3>
+    <p>What benefits do you anticipate for your customers when using the AR Automation portal features (e.g., 24/7 access, secure “magic link” invitations, transaction history)? How might this improve your relationship with them?</p>
+    <label for="arq2" class="sr-only">Reflection response for question 2</label>
+    <textarea id="arq2" placeholder="Type your reflection here..."></textarea>
+  </div>
+
+  <!-- Question 3 -->
+  <div class="card">
+    <h3>3. Data Insights and Decision-Making</h3>
+    <p>After implementing AR Automation, what types of analytics or reports would be most valuable for you to monitor (e.g., aging analysis, payment trends)? How could these insights influence your business decisions?</p>
+    <label for="arq3" class="sr-only">Reflection response for question 3</label>
+    <textarea id="arq3" placeholder="Type your reflection here..."></textarea>
+  </div>
+
+  <!-- Buttons -->
+  <div class="btn-row">
+    <button id="ar-save" class="btn" type="button">Save My Responses</button>
+    <button id="ar-copy" class="btn neutral" type="button" title="Copy your three responses">Copy to Clipboard</button>
+    <button id="ar-clear" class="btn secondary" type="button" title="Clear only these reflections">Clear My Responses</button>
+  </div>
+
+  <!-- Toast -->
+  <div id="ar-toast" class="toast" aria-live="polite" aria-atomic="true">Saved!</div>
+</div>
+
+<script>
+(function () {
+  const PREFIX = "S50US_MasteringAR_v1_Reflections_";
+  const KEYS = { q1: PREFIX + "Q1", q2: PREFIX + "Q2", q3: PREFIX + "Q3" };
+
+  const els = {
+    q1: document.getElementById("arq1"),
+    q2: document.getElementById("arq2"),
+    q3: document.getElementById("arq3"),
+    save: document.getElementById("ar-save"),
+    copy: document.getElementById("ar-copy"),
+    clear: document.getElementById("ar-clear"),
+    toast: document.getElementById("ar-toast")
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    if (!els.toast) return;
+    els.toast.textContent = msg || "Saved!";
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1500);
+  }
+
+  function loadValues() {
+    try {
+      if (els.q1) els.q1.value = localStorage.getItem(KEYS.q1) || "";
+      if (els.q2) els.q2.value = localStorage.getItem(KEYS.q2) || "";
+      if (els.q3) els.q3.value = localStorage.getItem(KEYS.q3) || "";
+    } catch (e) { console.warn("[AR] localStorage blocked:", e); }
+  }
+
+  function saveValues() {
+    try {
+      localStorage.setItem(KEYS.q1, (els.q1?.value || "").trim());
+      localStorage.setItem(KEYS.q2, (els.q2?.value || "").trim());
+      localStorage.setItem(KEYS.q3, (els.q3?.value || "").trim());
+      toast("Responses saved.");
+    } catch (e) {
+      alert("Saving is unavailable (localStorage blocked).");
+      console.error("[AR] Save error:", e);
+    }
+  }
+
+  function clearValues() {
+    try {
+      localStorage.removeItem(KEYS.q1);
+      localStorage.removeItem(KEYS.q2);
+      localStorage.removeItem(KEYS.q3);
+      if (els.q1) els.q1.value = "";
+      if (els.q2) els.q2.value = "";
+      if (els.q3) els.q3.value = "";
+      toast("Responses cleared.");
+    } catch (e) {
+      alert("Clearing is unavailable (localStorage blocked).");
+      console.error("[AR] Clear error:", e);
+    }
+  }
+
+  function buildClipboardText() {
+    const t1 = (els.q1?.value || "").trim();
+    const t2 = (els.q2?.value || "").trim();
+    const t3 = (els.q3?.value || "").trim();
+    return [
+      "Reflection: Applying AR Automation Concepts",
+      "-----------------------------------------",
+      "1) Impact on Business Efficiency:",
+      t1 ? "   " + t1 : "   (no response)", "",
+      "2) Customer Experience and Self-Service:",
+      t2 ? "   " + t2 : "   (no response)", "",
+      "3) Data Insights and Decision-Making:",
+      t3 ? "   " + t3 : "   (no response)"
+    ].join("\n");
+  }
+
+  async function copyToClipboard() {
+    const text = buildClipboardText();
+    if (navigator.clipboard?.writeText) {
+      try { await navigator.clipboard.writeText(text); toast("Responses copied to clipboard."); return; }
+      catch (err) { console.warn("[AR] Clipboard API failed, falling back.", err); }
+    }
+    try {
+      const tmp = document.createElement("textarea");
+      tmp.style.position = "fixed"; tmp.style.opacity = "0"; tmp.value = text;
+      document.body.appendChild(tmp); tmp.focus(); tmp.select();
+      const ok = document.execCommand("copy"); document.body.removeChild(tmp);
+      ok ? toast("Responses copied to clipboard.") : (() => { throw new Error("execCommand copy failed"); })();
+    } catch (e) {
+      alert("Copy failed. Please select and copy the text manually.");
+      console.error("[AR] Copy fallback error:", e);
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.id === "ar-save" || t.closest?.("#ar-save")) saveValues();
+    else if (t.id === "ar-copy" || t.closest?.("#ar-copy")) copyToClipboard();
+    else if (t.id === "ar-clear" || t.closest?.("#ar-clear")) clearValues();
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadValues();
+    [els.q1, els.q2, els.q3].forEach((el, idx) => {
+      if (!el) return;
+      el.addEventListener("blur", () => {
+        try {
+          const key = idx === 0 ? KEYS.q1 : idx === 1 ? KEYS.q2 : KEYS.q3;
+                   localStorage.setItem(key, el.value.trim());
+        } catch {}
+      });
+    });
+  });
+})();
+</script>
+</body>
